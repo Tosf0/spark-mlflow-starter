@@ -103,4 +103,15 @@ make lint
 docker compose logs -f grafana mlflow
 ```
 
-<!-- TODO (Student): Add notes on any port conflicts, Feast S3 registry debugging, or Grafana alert reload steps you encountered. -->
+### Notes from running Milestone 1 (Windows + Docker Desktop)
+
+- **`make` is not available in PowerShell** — use `.\scripts\run.ps1 -Task <name>` (`up`, `seed-data`, `build-features`, ...).
+- **Changing `.env` requires recreating the containers.** Compose reads `.env` only when a container is created; after editing it run `.\scripts\run.ps1 -Task up` (or `docker compose up -d`). Symptom of forgetting: `seed_data.py` reports "no Cloudflare R2 credentials configured" although `.env` is filled in.
+- **`R2_PREFIX` must be `course-2026`** (not `course-2026/archive`). The manifest lives under `course-2026/archives/`; the downloader finds it by listing the prefix. A wrong prefix gives `No SHA-256 manifest found`.
+- **Low memory on the Docker VM makes everything flaky.** The Docker VM here has ~3.8 GB shared by MLflow (~1.5 GB), MinIO, Grafana, Spark, ... When a Spark JVM is alive next to Feast's multi-threaded S3/Redis I/O, symptoms were `Temporary failure in name resolution` for `minio`/`redis`, `docker exec` sessions dropping silently (exit code 0 but no output) and `500 Internal Server Error` from the Docker API. `src/01_build_features.py` therefore runs the Spark stage in a child process and starts Feast only after the JVM has exited. If you still see this, give Docker more memory (`%UserProfile%\.wslconfig` -> `[wsl2] memory=6GB`, then `wsl --shutdown`) or stop services you do not need yet (e.g. `grafana prometheus pushgateway` until Milestone 4).
+- **Re-materialize without recomputing Spark:** `docker compose exec -T spark-jupyter python src/01_build_features.py --feast-only` (apply + materialize + verification only); `--spark-only` writes just the offline table.
+- **Feast S3 registry** (`s3://feast-offline/registry/registry.db`) needs `FEAST_S3_ENDPOINT_URL` / `AWS_*` in the container; both are set by `docker-compose.yml`. Inspect it with `feast -c feature_repo entities list` and `feature-views list`.
+- `run.ps1` does not propagate the exit code of `docker compose exec`, and long Spark runs print progress bars. For a reliable result run detached and read a log:
+  `docker compose exec -T -d spark-jupyter sh -c 'python -u src/01_build_features.py > /tmp/build.log 2>&1; echo EXIT_CODE=$? >> /tmp/build.log'`.
+
+<!-- TODO (Student): Add notes on Grafana alert reload steps once Milestone 4 is done. -->

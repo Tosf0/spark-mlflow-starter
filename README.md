@@ -41,7 +41,7 @@ spark-mlflow-starter/
 │   └── grafana/                  # Provisioned datasources, alert rules, and dashboard
 ├── feature_repo/
 │   ├── feature_store.yaml        # MinIO S3 offline + Redis online configuration
-│   └── features.py               # TODO (Milestone 1): Entity, FileSource, FeatureView
+│   └── features.py               # Milestone 1: Entity, FileSource, FeatureView (done)
 ├── scripts/
 │   ├── download_data.py          # Manifest-driven Cloudflare R2 & SHA-256 dataset downloader
 │   ├── download_data.sh          # macOS / Linux / Git Bash downloader wrapper
@@ -49,8 +49,8 @@ spark-mlflow-starter/
 │   ├── seed_data.py              # Builds T0/T1/T2 Parquets (R2 landing-first or --synthetic)
 │   └── run.ps1                   # Windows PowerShell equivalent of Makefile targets
 ├── src/
-│   ├── common/                   # Shared `Settings` constants and S3A-ready `SparkSession`
-│   ├── 01_build_features.py      # TODO (Milestone 1): PySpark Window features + Feast sync
+│   ├── common/                   # `Settings`, S3A `SparkSession`, shared rolling-feature logic
+│   ├── 01_build_features.py      # Milestone 1: PySpark Window features + Feast sync (done)
 │   ├── 02_train_model.py         # TODO (Milestone 2): Feast join, temporal split, MLflow @champion
 │   ├── 03_batch_inference.py     # TODO (Milestone 3): Decoupled inference via models:/...@champion
 │   └── 04_drift_monitoring.py    # TODO (Milestone 4): Evidently AI -> Pushgateway & Postgres
